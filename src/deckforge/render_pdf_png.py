@@ -502,7 +502,7 @@ def render_pngs_from_pdf(
     try:
         for page_idx in range(len(pdf_doc)):
             page = pdf_doc[page_idx]
-            bitmap = page.render(scale=scale)
+            bitmap = page.render(scale=max(1, int(round(scale))))
             pil_image = bitmap.to_pil()
             png_path = out_dir / f"{prefix}{page_idx + 1:02d}.png"
             pil_image.save(png_path, format="PNG")
@@ -532,7 +532,7 @@ def render_pngs(
     try:
         for page_idx in range(len(pdf_doc)):
             page = pdf_doc[page_idx]
-            bitmap = page.render(scale=scale)
+            bitmap = page.render(scale=max(1, int(round(scale))))
             pil_image = bitmap.to_pil()
             png_path = out_dir / f"{prefix}{page_idx + 1:02d}.png"
             pil_image.save(png_path, format="PNG")

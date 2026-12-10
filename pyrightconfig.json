@@ -1,0 +1,10 @@
+{
+  "include": ["src/deckforge"],
+  "exclude": ["**/__pycache__", "build", "dist"],
+  "venvPath": ".",
+  "venv": ".venv",
+  "pythonVersion": "3.11",
+  "typeCheckingMode": "standard",
+  "reportMissingImports": true,
+  "reportMissingTypeStubs": false
+}

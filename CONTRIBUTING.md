@@ -23,13 +23,38 @@ pip install -e ".[dev]"
 
 ## Quality Checks
 
-Before opening a pull request, run both the linter and test suite:
+Before opening a pull request, run the same gates as CI:
 
 ```bash
 ruff check .
 ruff format --check .
+pyright src/deckforge
+python -m build
 pytest
+bash scripts/smoke_quickstart.sh
 ```
+
+## README numbers and benchmarks
+
+Any performance or test-count figure in the README must come from committed scripts and result files under `benchmarks/`:
+
+```bash
+python benchmarks/run_render_benchmark.py
+python benchmarks/run_test_metrics.py
+python benchmarks/plot_render_results.py
+```
+
+Update `benchmarks/results/*_latest.json` when re-measuring, then adjust the README table.
+
+## Hero terminal GIF
+
+Record the quickstart GIF with [vhs](https://github.com/charmbracelet/vhs) after installing project deps locally:
+
+```bash
+vhs docs/images/quickstart.tape
+```
+
+Commit `docs/images/hero_quickstart.gif` with the tape file.
 
 ## Contribution Guidelines
 

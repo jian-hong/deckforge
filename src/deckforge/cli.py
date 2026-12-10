@@ -11,6 +11,8 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from deckforge import __version__
+from deckforge.diff_specs import diff_deck_files, format_deck_diff, write_diff_json
+from deckforge.fix_hints import format_fix_report, issues_with_hints
 from deckforge.governance import GovernanceReport, audit_deck, audit_html, audit_pptx
 from deckforge.render_pdf_png import render_pdf, render_pngs, render_pngs_from_pdf
 from deckforge.render_pptx import render_pptx
@@ -139,6 +141,84 @@ def _cmd_check(args: argparse.Namespace) -> int:
     return EXIT_OK if report.shippable else EXIT_GOVERNANCE_FAILED
 
 
+def _audit_json_deck(target_path: Path, strict: bool | None) -> GovernanceReport:
+    deck = DeckSpec.from_file(target_path)
+    effective_strict = deck.governance.strict if strict is None else strict
+    return audit_deck(deck, strict=effective_strict)
+
+
+def _cmd_fix(args: argparse.Namespace) -> int:
+    spec_path = Path(args.spec)
+    if not spec_path.exists():
+        print(f"Error: spec file not found: {spec_path}", file=sys.stderr)
+        return EXIT_INPUT_ERROR
+
+    try:
+        report = _audit_json_deck(spec_path, args.strict)
+    except (ValidationError, ValueError, OSError) as exc:
+        print(f"Error: invalid deck spec '{spec_path}':\n{exc}", file=sys.stderr)
+        return EXIT_INPUT_ERROR
+
+    out_path = Path(args.out) if args.out else None
+    if args.json:
+        payload = {
+            "report": report.model_dump(),
+            "suggested_fixes": issues_with_hints(report.issues),
+        }
+        rendered = json.dumps(payload, indent=2) + "\n"
+        if out_path:
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(rendered, encoding="utf-8")
+            print(f"Wrote fix report to {out_path}")
+        else:
+            sys.stdout.write(rendered)
+    else:
+        rendered = format_fix_report(report)
+        if out_path:
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(rendered, encoding="utf-8")
+            print(f"Wrote fix report to {out_path}")
+        else:
+            sys.stdout.write(rendered)
+
+    if not args.json:
+        _print_governance_summary(report)
+
+    return EXIT_OK if report.shippable else EXIT_GOVERNANCE_FAILED
+
+
+def _cmd_diff(args: argparse.Namespace) -> int:
+    before_path = Path(args.before)
+    after_path = Path(args.after)
+    for label, path in (("before", before_path), ("after", after_path)):
+        if not path.exists():
+            print(f"Error: {label} deck file not found: {path}", file=sys.stderr)
+            return EXIT_INPUT_ERROR
+
+    try:
+        summary = diff_deck_files(before_path, after_path)
+    except (ValidationError, ValueError, OSError) as exc:
+        print(f"Error: failed to diff deck specs:\n{exc}", file=sys.stderr)
+        return EXIT_INPUT_ERROR
+
+    if args.json:
+        payload = json.dumps(summary.to_dict(), indent=2) + "\n"
+        if args.out:
+            out_path = Path(args.out)
+            write_diff_json(summary, out_path)
+            print(f"Wrote diff JSON to {out_path}")
+        else:
+            sys.stdout.write(payload)
+    else:
+        sys.stdout.write(format_deck_diff(summary))
+        if args.out:
+            out_path = Path(args.out)
+            write_diff_json(summary, out_path)
+            print(f"Wrote diff JSON to {out_path}")
+
+    return EXIT_OK
+
+
 def _cmd_schema(args: argparse.Namespace) -> int:
     schema_str = json.dumps(DeckSpec.json_schema(), indent=2) + "\n"
     if args.out:
@@ -220,6 +300,32 @@ def build_parser() -> argparse.ArgumentParser:
     )
     schema_p.add_argument("--out", default=None, help="Optional file path to write JSON Schema")
     schema_p.set_defaults(func=_cmd_schema)
+
+    fix_p = subparsers.add_parser(
+        "fix",
+        help="Run governance checks and print remediation hints without rendering slides.",
+    )
+    fix_p.add_argument("spec", help="Path to input deck JSON file")
+    fix_p.add_argument(
+        "--out",
+        default=None,
+        help="Optional path to write the fix report (text or JSON)",
+    )
+    fix_p.add_argument("--json", action="store_true", help="Emit structured JSON with hints")
+    fix_strict = fix_p.add_mutually_exclusive_group()
+    fix_strict.add_argument("--strict", dest="strict", action="store_true", default=None)
+    fix_strict.add_argument("--no-strict", dest="strict", action="store_false")
+    fix_p.set_defaults(func=_cmd_fix)
+
+    diff_p = subparsers.add_parser(
+        "diff",
+        help="Compare two deck JSON specs (slide ids, titles, callout metrics).",
+    )
+    diff_p.add_argument("before", help="Path to the baseline deck JSON")
+    diff_p.add_argument("after", help="Path to the revised deck JSON")
+    diff_p.add_argument("--json", action="store_true", help="Print diff summary as JSON")
+    diff_p.add_argument("--out", default=None, help="Optional path to write JSON diff")
+    diff_p.set_defaults(func=_cmd_diff)
 
     return parser
 

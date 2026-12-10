@@ -16,15 +16,15 @@
 
 ## Governance, Accessibility, and CLI Ergonomics
 
-7. **`--fix` mode that only prints governance report** - Add an inspection/advisory mode that prints actionable fix suggestions and governance diagnostics without failing or writing artifacts.
+7. ~~**`deckforge fix` advisory hints**~~ - **Shipped in v0.1.0** (`deckforge fix`). Future: auto-apply safe fixes.
 8. **Accessibility: alt text and reading order** - Enforce alt text on charts/callouts and verify deterministic shape reading order in PPTX and PDF.
-9. **Diff two deck JSON specs** - Provide `deckforge diff old.json new.json` to summarize slide, metric, and governance changes between revisions.
+9. ~~**Diff two deck JSON specs**~~ - **Shipped in v0.1.0** (`deckforge diff`).
 
 ## Developer Experience, Ecosystem, and Quality
 
-10. **VS Code schema for autocomplete** - Publish a static JSON Schema file and editor configuration instructions for instant IDE validation.
+10. **VS Code schema for autocomplete** - JSON Schema ships at `schema/deckforge.schema.json`; add editor docs and marketplace snippet pack. (`good first issue`)
 11. **GitHub Action that renders decks on PR** - Provide a reusable composite action that renders slide previews and posts governance summaries on pull requests.
 12. **LLM assist: natural language -> JSON spec (optional, off by default)** - Offer an opt-in plugin/command that drafts valid `DeckSpec` JSON from plain-text notes.
-13. **Benchmark: render time for 30-slide decks** - Track PPTX, PDF, and PNG throughput and memory footprint on large multi-chart decks in CI.
+13. **Benchmark: render time for 30-slide decks** - Extend `benchmarks/` for large decks; keep README numbers traceable to result files. (`help wanted`)
 14. **Docs: consulting-grade layout tips** - Document action-title writing, visual hierarchy, callout density, and table design patterns.
 15. **Fuzzer for the schema** - Add property-based fuzzing over `DeckSpec` inputs to harden validation and renderer edge cases.

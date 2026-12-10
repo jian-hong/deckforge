@@ -19,6 +19,10 @@ dist/
 .ruff_cache/
 .coverage
 htmlcov/
+coverage.json
+
+# Local benchmark scratch renders
+benchmarks/.tmp_render/
 
 # Rendered output directories (examples/out, local scratch)
 out/

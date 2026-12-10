@@ -490,8 +490,11 @@ def render_pptx(deck: DeckSpec, output_path: str | Path) -> Path:
         )
 
         if slide.speaker_notes:
-            notes_tf = slide_obj.notes_slide.notes_text_frame
-            notes_tf.text = slide.speaker_notes
+            notes_slide = slide_obj.notes_slide
+            if notes_slide is not None:
+                notes_tf = notes_slide.notes_text_frame
+                if notes_tf is not None:
+                    notes_tf.text = slide.speaker_notes
 
     prs.save(str(out))
     return out

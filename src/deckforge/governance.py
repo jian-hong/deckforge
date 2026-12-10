@@ -6,11 +6,13 @@ import math
 import re
 from html.parser import HTMLParser
 from pathlib import Path
-from typing import Literal
+from typing import Literal, cast
 
 import weasyprint
 from pptx import Presentation
 from pptx.enum.dml import MSO_COLOR_TYPE, MSO_FILL
+from pptx.shapes.autoshape import Shape
+from pptx.shapes.graphfrm import GraphicFrame
 from pydantic import BaseModel, ConfigDict
 
 from deckforge.colors import contrast_ratio, hex_to_rgb, rgb_to_hex
@@ -521,15 +523,15 @@ def audit_deck(deck: DeckSpec, *, strict: bool | None = None) -> GovernanceRepor
             b_fg = slide.body_color or theme.text_color
             contrast_targets.append(("bullets", b_fg, theme.surface_color, b_pt, False))
         for c_idx, callout in enumerate(slide.callouts):
-            c_bg = callout.background_color or theme.surface_color
-            c_fg = callout.text_color or theme.text_color
-            c_lbl_fg = callout.text_color or theme.muted_text_color
+            c_bg: str = callout.background_color or theme.surface_color
+            c_fg: str = callout.text_color or theme.text_color
+            c_lbl_fg: str = callout.text_color or theme.muted_text_color
             lbl_pt = callout.label_size_pt or theme.callout_label_size_pt
             val_pt = callout.value_size_pt or theme.callout_value_size_pt
             contrast_targets.append((f"callout[{c_idx}].label", c_lbl_fg, c_bg, lbl_pt, False))
             contrast_targets.append((f"callout[{c_idx}].value", c_fg, c_bg, val_pt, True))
             if callout.delta:
-                d_fg = callout.text_color or TONE_DELTA_COLORS.get(
+                d_fg: str = callout.text_color or TONE_DELTA_COLORS.get(
                     callout.tone, theme.muted_text_color
                 )
                 contrast_targets.append((f"callout[{c_idx}].delta", d_fg, c_bg, lbl_pt, True))
@@ -748,6 +750,8 @@ def audit_pptx(
     path = Path(pptx_path)
     prs = Presentation(str(path))
 
+    if prs.slide_width is None or prs.slide_height is None:
+        raise ValueError(f"PPTX has no slide dimensions: {path}")
     slide_w_pt = float(prs.slide_width.pt)
     slide_h_pt = float(prs.slide_height.pt)
     raw_issues: list[tuple[RuleCode, int, str, str]] = []
@@ -784,7 +788,8 @@ def audit_pptx(
                 )
 
             if shape.has_text_frame:
-                tf = shape.text_frame
+                text_shape = cast(Shape, shape)
+                tf = text_shape.text_frame
                 full_text = tf.text.strip()
                 if (
                     full_text
@@ -793,7 +798,7 @@ def audit_pptx(
                 ):
                     non_title_texts.append(full_text)
 
-                shape_bg_rgb = _pptx_fill_rgb(shape.fill, slide_bg_rgb)
+                shape_bg_rgb = _pptx_fill_rgb(text_shape.fill, slide_bg_rgb)
                 margin_l = float(tf.margin_left.pt) if tf.margin_left is not None else 7.2
                 margin_r = float(tf.margin_right.pt) if tf.margin_right is not None else 7.2
                 margin_t = float(tf.margin_top.pt) if tf.margin_top is not None else 3.6
@@ -870,12 +875,13 @@ def audit_pptx(
                     )
 
             if shape.has_table:
-                tbl = shape.table
+                tbl = cast(GraphicFrame, shape).table
                 total_row_h = 0.0
                 col_count = len(tbl.columns)
                 col_w_fallback = w_pt / max(1, col_count)
 
-                for r_idx, row in enumerate(tbl.rows):
+                for r_idx in range(len(tbl.rows)):
+                    row = tbl.rows[r_idx]
                     row_h_pt = float(row.height.pt) if row.height is not None else 22.0
                     max_cell_est = row_h_pt
                     for c_idx, cell in enumerate(row.cells):
@@ -940,7 +946,7 @@ def audit_pptx(
                     )
 
             if shape.has_chart:
-                chart = shape.chart
+                chart = cast(GraphicFrame, shape).chart
                 if chart.has_title and chart.chart_title.has_text_frame:
                     ct = chart.chart_title.text_frame.text.strip()
                     if ct:

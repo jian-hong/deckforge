@@ -1,0 +1,705 @@
+{
+  "$defs": {
+    "CalloutSpec": {
+      "additionalProperties": false,
+      "description": "Executive KPI metric card displayed on a slide.",
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "delta": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Delta"
+        },
+        "tone": {
+          "default": "neutral",
+          "enum": [
+            "neutral",
+            "positive",
+            "warning",
+            "critical"
+          ],
+          "title": "Tone",
+          "type": "string"
+        },
+        "background_color": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Background Color"
+        },
+        "text_color": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Text Color"
+        },
+        "value_size_pt": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value Size Pt"
+        },
+        "label_size_pt": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label Size Pt"
+        }
+      },
+      "required": [
+        "label",
+        "value"
+      ],
+      "title": "CalloutSpec",
+      "type": "object"
+    },
+    "ChartSeriesSpec": {
+      "additionalProperties": false,
+      "description": "One numeric series in a slide chart.",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "values": {
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1,
+          "title": "Values",
+          "type": "array"
+        },
+        "color": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Color"
+        }
+      },
+      "required": [
+        "name",
+        "values"
+      ],
+      "title": "ChartSeriesSpec",
+      "type": "object"
+    },
+    "ChartSpec": {
+      "additionalProperties": false,
+      "description": "Simple native chart specification (column, bar, line, or pie).",
+      "properties": {
+        "type": {
+          "default": "column",
+          "enum": [
+            "column",
+            "bar",
+            "line",
+            "pie"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "categories": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Categories",
+          "type": "array"
+        },
+        "series": {
+          "items": {
+            "$ref": "#/$defs/ChartSeriesSpec"
+          },
+          "minItems": 1,
+          "title": "Series",
+          "type": "array"
+        },
+        "unit": {
+          "default": "",
+          "title": "Unit",
+          "type": "string"
+        },
+        "show_data_labels": {
+          "default": true,
+          "title": "Show Data Labels",
+          "type": "boolean"
+        },
+        "label_font_size_pt": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label Font Size Pt"
+        }
+      },
+      "required": [
+        "categories",
+        "series"
+      ],
+      "title": "ChartSpec",
+      "type": "object"
+    },
+    "GovernanceConfig": {
+      "additionalProperties": false,
+      "description": "Thresholds and toggles for layout governance checks.",
+      "properties": {
+        "strict": {
+          "default": true,
+          "title": "Strict",
+          "type": "boolean"
+        },
+        "min_font_size_pt": {
+          "default": 12.0,
+          "exclusiveMinimum": 0,
+          "title": "Min Font Size Pt",
+          "type": "number"
+        },
+        "min_contrast_normal": {
+          "default": 4.5,
+          "maximum": 21.0,
+          "minimum": 1.0,
+          "title": "Min Contrast Normal",
+          "type": "number"
+        },
+        "min_contrast_large": {
+          "default": 3.0,
+          "maximum": 21.0,
+          "minimum": 1.0,
+          "title": "Min Contrast Large",
+          "type": "number"
+        },
+        "require_title_numbers_on_slide": {
+          "default": true,
+          "title": "Require Title Numbers On Slide",
+          "type": "boolean"
+        },
+        "check_overflow": {
+          "default": true,
+          "title": "Check Overflow",
+          "type": "boolean"
+        }
+      },
+      "title": "GovernanceConfig",
+      "type": "object"
+    },
+    "SlideSpec": {
+      "additionalProperties": false,
+      "description": "Single slide specification within a deck.",
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "layout": {
+          "default": "executive",
+          "enum": [
+            "title",
+            "executive",
+            "two_column",
+            "section"
+          ],
+          "title": "Layout",
+          "type": "string"
+        },
+        "kicker": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Kicker"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "subtitle": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subtitle"
+        },
+        "bullets": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Bullets",
+          "type": "array"
+        },
+        "callouts": {
+          "items": {
+            "$ref": "#/$defs/CalloutSpec"
+          },
+          "title": "Callouts",
+          "type": "array"
+        },
+        "table": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TableSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "chart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ChartSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "footnote": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Footnote"
+        },
+        "speaker_notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Speaker Notes"
+        },
+        "background_color": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Background Color"
+        },
+        "title_color": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title Color"
+        },
+        "body_color": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Body Color"
+        },
+        "title_size_pt": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title Size Pt"
+        },
+        "body_size_pt": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Body Size Pt"
+        },
+        "footnote_size_pt": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Footnote Size Pt"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "title": "SlideSpec",
+      "type": "object"
+    },
+    "TableSpec": {
+      "additionalProperties": false,
+      "description": "Structured data table displayed on a slide.",
+      "properties": {
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "headers": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Headers",
+          "type": "array"
+        },
+        "rows": {
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "minItems": 1,
+          "title": "Rows",
+          "type": "array"
+        },
+        "font_size_pt": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Font Size Pt"
+        },
+        "header_fill_color": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Header Fill Color"
+        },
+        "header_text_color": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Header Text Color"
+        }
+      },
+      "required": [
+        "headers",
+        "rows"
+      ],
+      "title": "TableSpec",
+      "type": "object"
+    },
+    "ThemeSpec": {
+      "additionalProperties": false,
+      "description": "Visual styling and typography tokens for a deck.",
+      "properties": {
+        "font_family": {
+          "default": "DejaVu Sans",
+          "title": "Font Family",
+          "type": "string"
+        },
+        "background_color": {
+          "default": "#FFFFFF",
+          "title": "Background Color",
+          "type": "string"
+        },
+        "surface_color": {
+          "default": "#F8FAFC",
+          "title": "Surface Color",
+          "type": "string"
+        },
+        "text_color": {
+          "default": "#0F172A",
+          "title": "Text Color",
+          "type": "string"
+        },
+        "muted_text_color": {
+          "default": "#475569",
+          "title": "Muted Text Color",
+          "type": "string"
+        },
+        "primary_color": {
+          "default": "#1D4ED8",
+          "title": "Primary Color",
+          "type": "string"
+        },
+        "accent_color": {
+          "default": "#0F766E",
+          "title": "Accent Color",
+          "type": "string"
+        },
+        "border_color": {
+          "default": "#CBD5E1",
+          "title": "Border Color",
+          "type": "string"
+        },
+        "palette": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Palette",
+          "type": "array"
+        },
+        "title_size_pt": {
+          "default": 24.0,
+          "exclusiveMinimum": 0,
+          "title": "Title Size Pt",
+          "type": "number"
+        },
+        "subtitle_size_pt": {
+          "default": 13.5,
+          "exclusiveMinimum": 0,
+          "title": "Subtitle Size Pt",
+          "type": "number"
+        },
+        "body_size_pt": {
+          "default": 14.0,
+          "exclusiveMinimum": 0,
+          "title": "Body Size Pt",
+          "type": "number"
+        },
+        "table_size_pt": {
+          "default": 12.0,
+          "exclusiveMinimum": 0,
+          "title": "Table Size Pt",
+          "type": "number"
+        },
+        "callout_value_size_pt": {
+          "default": 24.0,
+          "exclusiveMinimum": 0,
+          "title": "Callout Value Size Pt",
+          "type": "number"
+        },
+        "callout_label_size_pt": {
+          "default": 12.0,
+          "exclusiveMinimum": 0,
+          "title": "Callout Label Size Pt",
+          "type": "number"
+        },
+        "chart_label_size_pt": {
+          "default": 12.0,
+          "exclusiveMinimum": 0,
+          "title": "Chart Label Size Pt",
+          "type": "number"
+        },
+        "footnote_size_pt": {
+          "default": 12.0,
+          "exclusiveMinimum": 0,
+          "title": "Footnote Size Pt",
+          "type": "number"
+        }
+      },
+      "title": "ThemeSpec",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Root specification for a presentation deck.",
+  "properties": {
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "subtitle": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Subtitle"
+    },
+    "author": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Author"
+    },
+    "date": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Date"
+    },
+    "theme": {
+      "$ref": "#/$defs/ThemeSpec"
+    },
+    "governance": {
+      "$ref": "#/$defs/GovernanceConfig"
+    },
+    "slides": {
+      "items": {
+        "$ref": "#/$defs/SlideSpec"
+      },
+      "minItems": 1,
+      "title": "Slides",
+      "type": "array"
+    }
+  },
+  "required": [
+    "title",
+    "slides"
+  ],
+  "title": "DeckSpec",
+  "type": "object"
+}

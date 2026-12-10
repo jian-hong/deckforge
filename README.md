@@ -1,51 +1,32 @@
 # deckforge
 
+Turn a versioned JSON slide spec into editable PowerPoint, PDF, and PNG with automated layout governance.
+
+![deckforge render quickstart](docs/images/hero_quickstart.gif)
+
 [![CI](https://github.com/jian-hong/deckforge/actions/workflows/ci.yml/badge.svg)](https://github.com/jian-hong/deckforge/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/github/license/jian-hong/deckforge)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
 
-A CLI that turns a JSON slide spec into PowerPoint, PDF and PNG with layout governance checks.
+## Why
 
-`deckforge` compiles structured JSON slide specs into editable native `.pptx` decks (native text frames, tables, and charts), vector `.pdf` handouts, and high-resolution `.png` slide previews using an offline WeasyPrint + PDFium pipeline. Before exporting artifacts, its governance gate verifies layout bounds, minimum font sizes, WCAG color contrast, and headline number grounding.
+Executive decks fail in predictable ways: titles claim numbers that never appear on the slide, bullets overflow their panels, and low-contrast KPI cards fail accessibility checks. Spreadsheets and LLM drafts do not ship with slide-safe layout rules. `deckforge` compiles a strict JSON `DeckSpec` into native `.pptx`, vector `.pdf`, and preview `.png` files, and blocks export in strict mode until overflow, typography, contrast, and title-number grounding rules pass.
 
-## Demo
+## 60-second quickstart
 
-### `deckforge render` producing PPTX, PDF, and PNG
-
-![deckforge render workflow demo](docs/assets/demo_render.gif)
-
-### Before (Overflow + Ungrounded Claims) vs After (Governed Pass)
-
-| Before: `examples/board_overflow.json` (`NOT SHIPPABLE`) | After: `examples/board.json` (`SHIPPABLE`) |
-| --- | --- |
-| ![Before slide failing overflow and governance checks](docs/assets/before_overflow.png) | ![After slide passing all governance checks](docs/assets/after_pass.png) |
-| Bullet list spills out of its card into a 9pt footnote, third KPI card fails WCAG contrast (`1.42:1`), and headline claims (`34%`, `$52.0M`) contradict slide data (`+28%`, `$48.4M`). Blocked with exit code `2` in strict mode. | Concise bullets fit cleanly inside their panel, typography stays `>= 12pt`, contrast exceeds `4.5:1`, and every number in the title (`28%`, `$48.4M`, `114%`) is grounded on the slide. |
-
-## Install
-
-Requires **Python 3.11+** and standard Pango shared libraries for WeasyPrint (preinstalled on most Linux desktops; no headless Chromium download needed).
+Requires Python 3.11+ and Pango libraries for WeasyPrint (installed on Ubuntu runners in CI).
 
 ```bash
-# Ubuntu / Debian system libraries (if not already present)
-sudo apt-get update && sudo apt-get install -y \
-  libpango-1.0-0 libpangocairo-1.0-0 libpangoft2-1.0-0 \
-  libharfbuzz-subset0 libgdk-pixbuf-2.0-0 fonts-liberation fonts-dejavu-core
-
-# Clone and install
 git clone https://github.com/jian-hong/deckforge.git
 cd deckforge
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
-```
 
-## Quickstart
-
-Render the fictional 4-slide executive board deck to PowerPoint, PDF, and 1920x1080 PNGs:
-
-```bash
 deckforge render examples/board.json --out out/
 ```
 
-Output written to `out/`:
+Expected stdout (abridged):
 
 ```text
 Governance (strict): SHIPPABLE | issues: 0
@@ -53,90 +34,86 @@ Rendered 4 slide(s) -> out/
   wrote out/board.pptx
   wrote out/board.pdf
   wrote out/slides/slide_01.png
-  wrote out/slides/slide_02.png
-  wrote out/slides/slide_03.png
-  wrote out/slides/slide_04.png
-  wrote out/governance_report.json
+  ...
 ```
 
-### Reproduce the Strict Governance Demo
+CI runs the same render command via [`scripts/smoke_quickstart.sh`](scripts/smoke_quickstart.sh).
 
-Run `deckforge` against the intentionally broken draft spec to see strict mode block an unshippable deck:
+## Features
 
-```bash
-# Exits with code 2 (NOT SHIPPABLE) and writes out_broken/governance_report.json
-deckforge render examples/board_overflow.json --out out_broken/
+- **Multi-format export:** Native PowerPoint (editable text, tables, charts), WeasyPrint PDF, and 1920x1080 PNG previews via PDFium.
+- **Strict governance gate:** Overflow, minimum font size, WCAG contrast, and action-title number grounding with `governance_report.json`.
+- **Offline CLI:** No API keys, browsers, or paid GPUs required for render or test.
+- **`deckforge check`:** Audit an existing `.pptx`, rendered HTML, or JSON spec.
+- **`deckforge fix`:** Actionable hints for governance violations (advisory).
+- **`deckforge diff`:** Summary of slide, metric, and governance changes between two JSON specs.
+- **`deckforge schema`:** Export [`schema/deckforge.schema.json`](schema/deckforge.schema.json) for editor validation.
+- **Fictional fixtures:** `examples/board.json`, `product_review.json`, and `board_overflow.json` use synthetic data only.
 
-# Render anyway in advisory mode (--no-strict) to inspect visual defects
-deckforge render examples/board_overflow.json --out out_preview/ --no-strict
+## Architecture
 
-# Audit an existing .pptx, .html, or .json file directly
-deckforge check out/board.pptx
-deckforge check out/board.pptx --json
-
-# Export the JSON Schema for editor validation
-deckforge schema --out deckforge.schema.json
+```mermaid
+flowchart LR
+  JSON["DeckSpec JSON"] --> Validate["Pydantic schema"]
+  Validate --> Gov["Governance engine"]
+  Gov -->|strict pass| PPTX["python-pptx render"]
+  Gov -->|strict pass| HTML["WeasyPrint HTML/PDF"]
+  HTML --> PNG["pypdfium2 PNG raster"]
+  PPTX --> Out["out/ artifacts"]
+  HTML --> Out
+  PNG --> Out
+  Gov --> Report["governance_report.json"]
 ```
 
-To regenerate the README screenshots and animated GIF from source specs:
+## Benchmarks and test metrics
 
-```bash
-python scripts/generate_demo_assets.py
-```
+Measured on Linux (x86_64), Python 3.12.3, `examples/board.json` (4 slides). Reproduce with the committed scripts; raw JSON lives under [`benchmarks/results/`](benchmarks/results/).
 
-## Layout Governance Checks
+| Metric | Value | Reproduce |
+| --- | ---: | --- |
+| Governance audit | 194 ms | [`benchmarks/run_render_benchmark.py`](benchmarks/run_render_benchmark.py) |
+| PPTX render | 63.92 ms | same script |
+| PDF render | 368.17 ms | same script |
+| PNG render (scale 2) | 598.73 ms | same script |
+| End-to-end render pipeline | 1030.82 ms | [`benchmarks/results/render_board_latest.json`](benchmarks/results/render_board_latest.json) |
+| First slide PNG size | 1920 x 1080 px | same result file |
+| Peak RSS | 136 MB | same result file |
+| Test cases collected | 37 | [`benchmarks/run_test_metrics.py`](benchmarks/run_test_metrics.py) |
+| Tests passed | 37 | [`benchmarks/results/test_metrics_latest.json`](benchmarks/results/test_metrics_latest.json) |
+| Line coverage (`deckforge`) | 92.76% | same script / result file |
 
-In default **strict mode**, any governance violation marks `"shippable": false` in `governance_report.json` and exits with status `2` before exporting broken slides. Pass `--no-strict` (or `"governance": {"strict": false}` in JSON) to downgrade violations to warnings.
+![Render phase timings](docs/images/benchmark_render_times.png)  
+Chart source: [`benchmarks/plot_render_results.py`](benchmarks/plot_render_results.py) (reads `render_board_latest.json`).
 
-| Rule Code | What It Verifies | Default Threshold |
-| --- | --- | --- |
-| `overflow` | Bounded slide regions (bullets, callouts, tables, titles) do not overflow their containers or the `960x540pt` widescreen canvas (measured via Pango box layout in HTML and shape geometry in PPTX). | `0pt` overflow |
-| `min_font_size` | Every visible text element (including table cells, chart labels, and footnotes) meets minimum slide legibility. | `>= 12.0pt` |
-| `contrast` | Foreground vs background luminance contrast meets WCAG 2.1 AA across slides, cards, and table headers. | `>= 4.5:1` normal, `>= 3.0:1` large (`>= 18pt` or `>= 14pt` bold) |
-| `title_number_grounding` | Every quantitative claim in an action title (e.g. `28%`, `$48.4M`, `84ms`) appears visibly in a callout, bullet, table cell, or chart series on that same slide (speaker notes do not count). | 100% grounded |
+### Governance before / after
 
-## JSON Slide Spec
+| Failing spec (`board_overflow.json`) | Passing spec (`board.json`) |
+| --- | --- |
+| ![Overflow and contrast failures](docs/images/governance_before.png) | ![Governance pass](docs/images/governance_after.png) |
 
-All bundled example specs (`examples/board.json`, `examples/product_review.json`, `examples/board_overflow.json`) use synthetic company names and fictional numbers.
+Regenerate stills: render both examples with `deckforge render` or see [`scripts/generate_demo_assets.py`](scripts/generate_demo_assets.py).
 
-```json
-{
-  "title": "Northstar Cloud Q3 FY26 Board Deck",
-  "slides": [
-    {
-      "layout": "executive",
-      "kicker": "REVENUE PERFORMANCE",
-      "title": "Q3 ARR grew 28% YoY to $48.4M with 114% net retention",
-      "subtitle": "Multi-product adoption lifted enterprise expansion",
-      "callouts": [
-        { "label": "Ending ARR", "value": "$48.4M", "delta": "+28% YoY", "tone": "positive" },
-        { "label": "Net Retention", "value": "114%", "delta": "Target: 110%", "tone": "positive" }
-      ],
-      "bullets": [
-        "Ending ARR reached $48.4M (+28% YoY), adding $4.3M net new ARR in Q3.",
-        "Gross logo retention held at 94% while expansion drove 114% net retention."
-      ],
-      "chart": {
-        "type": "column",
-        "title": "Quarterly Ending ARR ($M)",
-        "categories": ["Q4 FY25", "Q1 FY26", "Q2 FY26", "Q3 FY26"],
-        "unit": "$M",
-        "series": [{ "name": "Ending ARR", "values": [37.8, 40.6, 44.1, 48.4] }]
-      },
-      "footnote": "Fictional demo dataset."
-    }
-  ]
-}
-```
+## Comparison (honest)
 
-Supported chart types: `column`, `bar`, `line`, `pie`. Supported slide layouts: `title`, `executive`, `two_column`, `section`.
+| Tool | Structured JSON spec | Native PPTX | PDF/PNG | Automated layout governance |
+| --- | --- | --- | --- | --- |
+| **deckforge** | Yes (`DeckSpec`) | Yes | Yes (offline) | Yes (strict mode) |
+| [python-pptx](https://github.com/scanny/python-pptx) | No (API code) | Yes | No | No |
+| [Marp](https://marp.app/) | Markdown slides | Export only | Yes | No deck-wide rules |
+| [python-presentation](https://github.com/efremale/present) / deck builders | Varies | Varies | Varies | Rarely WCAG + grounding |
 
-## Development
+`deckforge` is narrower than full presentation suites: it optimizes for governed, testable JSON-to-deck pipelines in CI and agent workflows, not WYSIWYG editing.
 
-```bash
-ruff check .
-ruff format --check .
-pytest -v
-```
+## Roadmap
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for contributor guidelines, [ROADMAP.md](ROADMAP.md) for planned post-MVP enhancements, and [LICENSE](LICENSE) for MIT license terms.
+Planned work is listed in [ROADMAP.md](ROADMAP.md). Track progress in [GitHub Issues](https://github.com/jian-hong/deckforge/issues); use labels **`good first issue`** and **`help wanted`** for community-friendly items (see [`docs/REPO_SETTINGS.md`](docs/REPO_SETTINGS.md) for suggested repo topics and labels).
+
+Shipped in v0.1.0: `deckforge fix`, `deckforge diff`, JSON Schema export, and benchmark scripts.
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), and [SECURITY.md](SECURITY.md). New contributors: pick a [`good first issue`](https://github.com/jian-hong/deckforge/issues?q=label%3A%22good+first+issue%22) or file a bug with the issue template. Changelog: [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+MIT License. Copyright (c) 2026 Jian Hong (Gerald) Oo. See [LICENSE](LICENSE).

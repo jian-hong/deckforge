@@ -48,10 +48,10 @@ def test_render_pdf_and_pngs_dimensions(tmp_path: Path) -> None:
     assert len(pdf_doc) == 2
     pdf_doc.close()
 
-    png_paths = render_pngs(deck, tmp_path / "pngs", scale=1.5)
+    png_paths = render_pngs(deck, tmp_path / "pngs", scale=2.0)
     assert len(png_paths) == 2
     with Image.open(png_paths[0]) as img:
-        assert img.size == (1440, 810)
+        assert img.size == (1920, 1080)
 
 
 def test_cli_render_board_example_end_to_end(tmp_path: Path) -> None:
