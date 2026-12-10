@@ -109,7 +109,7 @@ def compute_slide_layout(slide: SlideSpec, theme: ThemeSpec) -> SlideLayoutPlan:
         n = len(slide.callouts)
         gap = 14.0
         card_w = (CONTENT_WIDTH_PT - gap * (n - 1)) / n
-        card_h = 78.0
+        card_h = 84.0
         callout_boxes = [
             Box(MARGIN_X_PT + i * (card_w + gap), workspace_top, card_w, card_h) for i in range(n)
         ]

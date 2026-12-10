@@ -23,7 +23,8 @@ Severity = Literal["error", "warning"]
 
 _CALENDAR_TAG_RE = re.compile(r"\b(?:Q[1-4]|H[1-2]|FY\d{2,4})\b", re.IGNORECASE)
 _NUMBER_TOKEN_RE = re.compile(
-    r"(?<![A-Za-z0-9])[+-]?[$€£¥]?\d[\d,]*(?:\.\d+)?(?:[%xX]|[KMBTkmbt]\b|bps\b)?(?![A-Za-z0-9])"
+    r"(?<![A-Za-z0-9])[+-]?[$€£¥]?\d[\d,]*(?:\.\d+)?"
+    r"(?:[%xX]|(?:bps|pts|pt|ms|ipm|hrs|[KMBTkmbts])\b)?(?![A-Za-z0-9])"
 )
 _CORE_DIGITS_RE = re.compile(r"\d[\d,]*(?:\.\d+)?")
 
@@ -246,27 +247,36 @@ def _is_bold_weight(weight_val: object) -> bool:
 
 
 def _walk_boxes_with_ancestors(box, ancestors: tuple = ()):
-    yield box, ancestors
-    next_ancestors = (*ancestors, box)
-    for child in getattr(box, "children", ()):
+    actual = getattr(box, "_box", box)
+    yield actual, ancestors
+    next_ancestors = (*ancestors, actual)
+    for child in getattr(actual, "children", ()):
         yield from _walk_boxes_with_ancestors(child, next_ancestors)
 
 
 def _max_content_extent(box) -> tuple[float, float]:
-    max_r = float(box.position_x)
-    max_b = float(box.position_y)
+    max_r = float(box.border_box_x())
+    max_b = float(box.border_box_y())
     for child, _ in _walk_boxes_with_ancestors(box):
         if child is box:
             continue
         cls_name = child.__class__.__name__
-        if cls_name == "TextBox" and not getattr(child, "text", "").strip():
-            continue
-        if cls_name in ("TextBox", "BlockBox", "ReplacedBox", "TableBox", "TableCellBox"):
+        if cls_name == "TextBox":
+            if not getattr(child, "text", "").strip():
+                continue
             w = float(getattr(child, "width", 0.0) or 0.0)
             h = float(getattr(child, "height", 0.0) or 0.0)
             if w > 0 and h > 0:
                 max_r = max(max_r, float(child.position_x) + w)
                 max_b = max(max_b, float(child.position_y) + h)
+        elif cls_name in ("ReplacedBox", "TableBox"):
+            bx = float(child.border_box_x())
+            by = float(child.border_box_y())
+            bw = float(child.border_width())
+            bh = float(child.border_height())
+            if bw > 0 and bh > 0:
+                max_r = max(max_r, bx + bw)
+                max_b = max(max_b, by + bh)
     return max_r, max_b
 
 
@@ -310,16 +320,19 @@ def _inspect_weasyprint_layout(
                     classes = set((el.get("class") or "").split())
                     region_name = el.get("data-region")
                     inline_style = (el.get("style") or "").lower()
+                    has_explicit_height = bool(
+                        re.search(r"(?<![a-z-])(?:max-)?height\s*:", inline_style)
+                    )
                     is_bounded = (
                         region_name is not None
                         or bool(classes & {"panel", "card", "bounded", "box"})
-                        or ("height:" in inline_style and "slide" not in classes)
+                        or (has_explicit_height and "slide" not in classes)
                     )
-                    if is_bounded and float(box.height) > 0:
+                    if is_bounded and float(box.border_height()) > 0:
                         checked_overflow_elements.add(el_id)
                         max_r, max_b = _max_content_extent(box)
-                        box_r = float(box.position_x) + float(box.width)
-                        box_b = float(box.position_y) + float(box.height)
+                        box_r = float(box.border_box_x()) + float(box.border_width())
+                        box_b = float(box.border_box_y()) + float(box.border_height())
                         label = region_name or el.get("id") or next(iter(classes), el.tag)
                         if max_b > box_b + 2.5:
                             overflow_pt = (max_b - box_b) * 0.75
