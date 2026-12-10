@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <style>
+    @page { size: 960pt 540pt; margin: 0; }
+    html, body { margin: 0; padding: 0; font-family: "DejaVu Sans", sans-serif; }
+    .slide {
+      width: 960pt;
+      height: 540pt;
+      position: relative;
+      overflow: hidden;
+      background-color: #FFFFFF;
+      page-break-after: always;
+      break-after: page;
+    }
+    .slide:last-child { page-break-after: auto; break-after: auto; }
+  </style>
+</head>
+<body>
+  <section class="slide" id="clean-slide">
+    <h1 class="slide-title" data-role="title" style="font-size: 24pt; color: #0F172A; margin: 28pt 48pt 12pt 48pt;">
+      Q3 revenue grew 25% to $12.5M
+    </h1>
+    <div class="card" data-region="summary" style="margin: 0 48pt; height: 180pt; padding: 16pt; background-color: #F8FAFC; border: 1pt solid #CBD5E1; box-sizing: border-box;">
+      <p style="font-size: 14pt; color: #0F172A; margin: 0 0 8pt 0;">
+        Quarterly subscription revenue reached $12.5M, up 25% year over year.
+      </p>
+      <p style="font-size: 14pt; color: #334155; margin: 0;">
+        Fictional benchmark fixture for HTML layout governance tests.
+      </p>
+    </div>
+  </section>
+
+  <section class="slide" id="broken-slide">
+    <h1 class="slide-title" data-role="title" style="font-size: 24pt; color: #0F172A; margin: 28pt 48pt 12pt 48pt;">
+      Win rate surged 99% across 7 enterprise verticals
+    </h1>
+    <div class="card" data-region="overflow-card" style="margin: 0 48pt; width: 420pt; height: 72pt; padding: 10pt; background-color: #F8FAFC; border: 1pt solid #CBD5E1; box-sizing: border-box;">
+      <p style="font-size: 14pt; color: #0F172A; margin: 0;">
+        Actual win rate was 61% across 4 verticals. This paragraph is intentionally verbose so wrapped lines exceed the 72pt height of the bounded card container during Pango layout inspection and trigger an overflow failure.
+      </p>
+    </div>
+    <div data-region="low-contrast-badge" style="margin: 16pt 48pt; padding: 8pt; background-color: #FFFFFF; color: #CBD5E1; font-size: 14pt;">
+      Washed-out badge text with insufficient WCAG contrast
+    </div>
+    <div data-region="tiny-footnote" style="margin: 8pt 48pt; color: #334155; font-size: 8.5pt;">
+      Tiny 8.5pt footnote below the 12pt readability floor.
+    </div>
+  </section>
+</body>
+</html>

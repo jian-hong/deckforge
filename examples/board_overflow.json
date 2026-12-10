@@ -1,0 +1,59 @@
+{
+  "title": "Northstar Cloud Draft Slide (Ungoverned Before Example)",
+  "subtitle": "Intentional layout and governance failures for demo and testing",
+  "slides": [
+    {
+      "id": "arr-overflow-before",
+      "layout": "executive",
+      "kicker": "REVENUE PERFORMANCE (DRAFT)",
+      "title": "Q3 ARR grew 34% YoY to $52.0M with 114% net retention",
+      "subtitle": "Unedited draft with ungrounded headline claims, overflowing bullets, low contrast, and 9pt footnote",
+      "callouts": [
+        {
+          "label": "Ending ARR",
+          "value": "$48.4M",
+          "delta": "+28% YoY",
+          "tone": "positive"
+        },
+        {
+          "label": "Net Retention",
+          "value": "114%",
+          "delta": "Target: 110%",
+          "tone": "positive"
+        },
+        {
+          "label": "Low Contrast Card",
+          "value": "$4.3M",
+          "delta": "+19% QoQ",
+          "background_color": "#F8FAFC",
+          "text_color": "#CBD5E1"
+        }
+      ],
+      "bullets": [
+        "Ending ARR reached $48.4M (+28% YoY) in Q3 across commercial and enterprise tiers.",
+        "Multi-product Telemetry + Audit bundle attach increased across mid-market and enterprise segments during August and September.",
+        "Gross logo retention remained resilient at 94% across renewals while multi-year prepay share climbed steadily.",
+        "Channel partner enablement workshops launched in 6 cities with updated solution architecture playbooks and sandbox demos.",
+        "Self-serve onboarding funnel added automated workspace provisioning, cutting initial setup steps for trial evaluators.",
+        "Customer success health scoring model v3 rolled out across commercial accounts to flag under-utilized seats earlier.",
+        "Field marketing hosted 11 regional roundtables that generated incremental qualified pipeline for Q4 territory plans.",
+        "Support ticket median first-response time held under 18 minutes despite higher seasonal onboarding volume in September.",
+        "Additional commentary paragraph intentionally crammed into the left card so bullets spill past the card border into the footer."
+      ],
+      "chart": {
+        "type": "column",
+        "title": "Quarterly Ending ARR ($M)",
+        "categories": ["Q4 FY25", "Q1 FY26", "Q2 FY26", "Q3 FY26"],
+        "unit": "$M",
+        "series": [
+          {
+            "name": "Ending ARR",
+            "values": [37.8, 40.6, 44.1, 48.4]
+          }
+        ]
+      },
+      "footnote": "Draft footnote set at 9pt (below 12pt minimum readability threshold) -- fictional demo data.",
+      "footnote_size_pt": 9.0
+    }
+  ]
+}

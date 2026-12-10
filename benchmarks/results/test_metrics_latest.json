@@ -1,0 +1,16 @@
+{
+  "benchmark": "deckforge_test_metrics",
+  "captured_at": "2026-12-10T08:53:33Z",
+  "hardware_note": "Linux 6.18.67+ (x86_64); Python 3.12.3",
+  "commands": [
+    "python benchmarks/run_test_metrics.py"
+  ],
+  "results": {
+    "tests_collected": 37,
+    "tests_passed": 37,
+    "coverage_percent": 92.76,
+    "statements_covered": 1563,
+    "statements_total": 1685,
+    "pytest_exit_code": 0
+  }
+}

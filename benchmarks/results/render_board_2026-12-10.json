@@ -1,0 +1,31 @@
+{
+  "benchmark": "deckforge_render_board",
+  "captured_at": "2026-12-10T08:47:36Z",
+  "hardware_note": "Linux 6.18.67+ (x86_64); Python 3.12.3; measured locally/CI via time.perf_counter()",
+  "input": {
+    "spec": "examples/board.json",
+    "slide_count": 4,
+    "png_scale": 2.0
+  },
+  "commands": [
+    "python benchmarks/run_render_benchmark.py"
+  ],
+  "results": {
+    "governance_audit_ms": 194.0,
+    "pptx_render_ms": 63.92,
+    "pdf_render_ms": 368.17,
+    "png_render_ms": 598.73,
+    "total_render_pipeline_ms": 1030.82,
+    "peak_rss_mb": 136.19,
+    "png_first_slide_width_px": 1920,
+    "png_first_slide_height_px": 1080,
+    "pdf_page_count": 4,
+    "governance_shippable": true,
+    "governance_issue_count": 0
+  },
+  "artifacts": {
+    "pptx_bytes": 53515,
+    "pdf_bytes": 36028,
+    "png_count": 4
+  }
+}

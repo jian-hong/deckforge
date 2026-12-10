@@ -1,0 +1,72 @@
+{
+  "title": "Helios Robotics Q2 Fleet Operations Review",
+  "subtitle": "Fictional warehouse automation deck exercising bar and pie charts",
+  "author": "Fictional Operations Analytics",
+  "date": "2026-07-20",
+  "slides": [
+    {
+      "id": "throughput",
+      "layout": "executive",
+      "kicker": "FLEET THROUGHPUT",
+      "title": "Autonomous pick rate rose 22% to 610ipm across 3 fulfillment hubs",
+      "subtitle": "Path-planning firmware 4.2 reduced aisle congestion during peak shifts",
+      "callouts": [
+        {
+          "label": "Peak Pick Rate",
+          "value": "610ipm",
+          "delta": "+22% QoQ",
+          "tone": "positive"
+        },
+        {
+          "label": "Active Hubs",
+          "value": "3",
+          "delta": "180 bots deployed",
+          "tone": "neutral"
+        }
+      ],
+      "bullets": [
+        "Fleet average reached 610ipm (+22% QoQ) across all 3 fulfillment hubs.",
+        "Reno hub led throughput at 640ipm after dynamic charging dock scheduling.",
+        "Battery swap downtime dropped 18% with predictive cell balancing."
+      ],
+      "chart": {
+        "type": "bar",
+        "title": "Hub Pick Rate (items/min)",
+        "categories": ["Reno", "Columbus", "Rotterdam"],
+        "unit": "ipm",
+        "series": [
+          {
+            "name": "Pick Rate",
+            "values": [640.0, 610.0, 580.0]
+          }
+        ]
+      },
+      "footnote": "Fictional robotics telemetry dataset."
+    },
+    {
+      "id": "workload-mix",
+      "layout": "executive",
+      "kicker": "WORKLOAD ALLOCATION",
+      "title": "Order picking accounted for 55% of Q2 robot operating hours",
+      "subtitle": "Replenishment and cycle-count tasks ran primarily during off-peak overnight windows",
+      "bullets": [
+        "Order picking represented 55% of fleet hours during Q2.",
+        "Pallet replenishment accounted for 25% of autonomous travel time.",
+        "Packing transfer (12%) and cycle counting (8%) filled overnight capacity."
+      ],
+      "chart": {
+        "type": "pie",
+        "title": "Share of Robot Hours (%)",
+        "categories": ["Order Picking", "Replenishment", "Packing Transfer", "Cycle Count"],
+        "unit": "%",
+        "series": [
+          {
+            "name": "Workload Share",
+            "values": [55.0, 25.0, 12.0, 8.0]
+          }
+        ]
+      },
+      "footnote": "Fictional task scheduler summary."
+    }
+  ]
+}
